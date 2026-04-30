@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日常チェックリスト</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --line: #d1d5db;
+      --accent: #2563eb;
+      --done-bg: #eef6f1;
+      --done-text: #166534;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: 0.02em;
+    }
+
+    .description {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(31, 41, 55, 0.06);
+    }
+
+    .add-area {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="text"]:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.18);
+      border-color: var(--accent);
+    }
+
+    button {
+      height: 40px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 14px;
+      cursor: pointer;
+      background: #fff;
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .add-button {
+      height: 44px;
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .add-button:hover {
+      filter: brightness(0.96);
+    }
+
+    .list {
+      display: grid;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .list-header,
+    .item {
+      display: grid;
+      grid-template-columns: 56px 1fr 220px 120px;
+      align-items: stretch;
+    }
+
+    .list-header {
+      min-height: 38px;
+      background: #f9fafb;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-header div,
+    .item > div {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      border-right: 1px solid var(--border);
+    }
+
+    .list-header div:last-child,
+    .item > div:last-child {
+      border-right: none;
+    }
+
+    .item {
+      min-height: 68px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item:last-child {
+      border-bottom: none;
+    }
+
+    .item.checked {
+      background: var(--done-bg);
+    }
+
+    .check-cell {
+      justify-content: center;
+    }
+
+    .check {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--done-text);
+      cursor: pointer;
+    }
+
+    .title-cell {
+      flex-direction: column;
+      align-items: flex-start !important;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .item-title {
+      width: 100%;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .item.checked .item-title {
+      color: var(--done-text);
+    }
+
+    .status-line {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .item.checked .status-line {
+      color: var(--done-text);
+    }
+
+    .time-cell {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+
+    .time-cell span {
+      display: block;
+    }
+
+    .item.checked .time-cell {
+      color: var(--done-text);
+      font-weight: 600;
+    }
+
+    .delete-cell {
+      justify-content: center;
+    }
+
+    .delete-button {
+      width: 96px;
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff;
+    }
+
+    .delete-button:hover {
+      background: #fef2f2;
+    }
+
+    .empty {
+      padding: 28px 16px;
+      color: var(--muted);
+      text-align: center;
+      background: #fff;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .uncheck-button,
+    .reset-button {
+      width: 100%;
+      background: #fff;
+      border-color: var(--line);
+      color: var(--text);
+    }
+
+    .uncheck-button:hover,
+    .reset-button:hover {
+      background: #f9fafb;
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        margin: 24px auto;
+      }
+
+      .add-area,
+      .action-buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .list-header {
+        display: none;
+      }
+
+      .item {
+        grid-template-columns: 52px 1fr 96px;
+        min-height: 76px;
+      }
+
+      .time-cell {
+        grid-column: 2 / 4;
+        border-top: 1px solid var(--border);
+        border-right: none !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+        white-space: normal;
+      }
+
+      .delete-cell {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      .delete-button {
+        width: 76px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>日常チェックリスト</h1>
+      <p class="description">
+        鍵・窓・照明など、日常の確認事項を記録できます。チェックした日時は自動で保存されます。
+      </p>
+    </header>
+
+    <main class="card">
+      <div class="add-area">
+        <input id="newItemInput" type="text" placeholder="新しい確認項目を入力" />
+        <button class="add-button" id="addButton">項目を追加</button>
+      </div>
+
+      <section class="list" aria-label="確認項目一覧">
+        <div class="list-header">
+          <div>確認</div>
+          <div>項目</div>
+          <div>日時</div>
+          <div>操作</div>
+        </div>
+        <div id="checkList"></div>
+      </section>
+
+      <div class="action-buttons">
+        <button class="uncheck-button" id="uncheckAllButton">全てのチェックをオフ</button>
+        <button class="reset-button" id="resetButton">初期状態に戻す</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "dailyCheckListApp.items.v1";
+
+    function createId() {
+      if (window.crypto && crypto.randomUUID) {
+        return crypto.randomUUID();
+      }
+      return "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    }
+
+    function createDefaultItems() {
+      return [
+        { id: createId(), title: "鍵の施錠", checked: false, checkedAt: null },
+        { id: createId(), title: "窓の施錠", checked: false, checkedAt: null },
+        { id: createId(), title: "部屋の消灯", checked: false, checkedAt: null }
+      ];
+    }
+
+    let items = loadItems();
+
+    const listElement = document.getElementById("checkList");
+    const inputElement = document.getElementById("newItemInput");
+    const addButton = document.getElementById("addButton");
+    const uncheckAllButton = document.getElementById("uncheckAllButton");
+    const resetButton = document.getElementById("resetButton");
+
+    function loadItems() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (!saved) {
+        return createDefaultItems();
+      }
+
+      try {
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed)) {
+          return createDefaultItems();
+        }
+        return parsed;
+      } catch {
+        return createDefaultItems();
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function formatDateParts(dateString) {
+      const date = new Date(dateString);
+
+      const datePart = new Intl.DateTimeFormat("ja-JP", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(date);
+
+      const timePart = new Intl.DateTimeFormat("ja-JP", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }).format(date);
+
+      return { datePart, timePart };
+    }
+
+    function renderItems() {
+      listElement.innerHTML = "";
+
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "項目がありません。新しい確認項目を追加してください。";
+        listElement.appendChild(empty);
+        return;
+      }
+
+      items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = item.checked ? "item checked" : "item";
+
+        const checkCell = document.createElement("div");
+        checkCell.className = "check-cell";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "check";
+        checkbox.checked = item.checked;
+        checkbox.setAttribute("aria-label", item.title);
+        checkbox.addEventListener("change", () => toggleItem(item.id));
+
+        checkCell.appendChild(checkbox);
+
+        const titleCell = document.createElement("div");
+        titleCell.className = "title-cell";
+
+        const title = document.createElement("div");
+        title.className = "item-title";
+        title.textContent = item.title;
+
+        const statusLine = document.createElement("div");
+        statusLine.className = "status-line";
+        statusLine.textContent = item.checked ? "実行済み" : "未チェック";
+
+        titleCell.appendChild(title);
+        titleCell.appendChild(statusLine);
+
+        const timeCell = document.createElement("div");
+        timeCell.className = "time-cell";
+
+        if (item.checkedAt) {
+          const { datePart, timePart } = formatDateParts(item.checkedAt);
+          const dateSpan = document.createElement("span");
+          dateSpan.textContent = datePart;
+          const timeSpan = document.createElement("span");
+          timeSpan.textContent = timePart;
+          timeCell.appendChild(dateSpan);
+          timeCell.appendChild(timeSpan);
+        } else {
+          const blank1 = document.createElement("span");
+          blank1.textContent = "—";
+          const blank2 = document.createElement("span");
+          blank2.textContent = "";
+          timeCell.appendChild(blank1);
+          timeCell.appendChild(blank2);
+        }
+
+        const deleteCell = document.createElement("div");
+        deleteCell.className = "delete-cell";
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "削除";
+        deleteButton.addEventListener("click", () => deleteItem(item.id));
+
+        deleteCell.appendChild(deleteButton);
+
+        row.appendChild(checkCell);
+        row.appendChild(titleCell);
+        row.appendChild(timeCell);
+        row.appendChild(deleteCell);
+
+        listElement.appendChild(row);
+      });
+    }
+
+    function toggleItem(id) {
+      items = items.map(item => {
+        if (item.id !== id) {
+          return item;
+        }
+
+        const nextChecked = !item.checked;
+
+        return {
+          ...item,
+          checked: nextChecked,
+          checkedAt: nextChecked ? new Date().toISOString() : null
+        };
+      });
+
+      saveItems();
+      renderItems();
+    }
+
+    function addItem() {
+      const title = inputElement.value.trim();
+
+      if (!title) {
+        alert("追加する項目名を入力してください。");
+        inputElement.focus();
+        return;
+      }
+
+      items.push({
+        id: createId(),
+        title,
+        checked: false,
+        checkedAt: null
+      });
+
+      inputElement.value = "";
+      saveItems();
+      renderItems();
+      inputElement.focus();
+    }
+
+    function deleteItem(id) {
+      const targetItem = items.find(item => item.id === id);
+      const itemName = targetItem ? targetItem.title : "この項目";
+
+      if (!confirm(`「${itemName}」を削除しますか？`)) {
+        return;
+      }
+
+      items = items.filter(item => item.id !== id);
+      saveItems();
+      renderItems();
+    }
+
+    function uncheckAllItems() {
+      items = items.map(item => ({
+        ...item,
+        checked: false,
+        checkedAt: null
+      }));
+
+      saveItems();
+      renderItems();
+    }
+
+    function resetItems() {
+      if (!confirm("チェック内容と追加項目を消して、初期状態に戻しますか？")) {
+        return;
+      }
+
+      items = createDefaultItems();
+      saveItems();
+      renderItems();
+    }
+
+    addButton.addEventListener("click", addItem);
+
+    inputElement.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        addItem();
+      }
+    });
+
+    uncheckAllButton.addEventListener("click", uncheckAllItems);
+    resetButton.addEventListener("click", resetItems);
+
+    renderItems();
+  </script>
+</body>
+</html>
